@@ -22,11 +22,10 @@ logger = logging.getLogger(__name__)
 
 # Constants
 MAX_CONCURRENT_REQUESTS = 1000
-raw_url = os.getenv("NATS_URL", "nats://localhost:4222")
-if raw_url.startswith("tcp://"):
-    NATS_URL = raw_url.replace("tcp://", "nats://", 1)
-else:
-    NATS_URL = raw_url
+NATS_URL = os.getenv("NATS_URI")
+if not NATS_URL:
+    logger.error("NATS_URI environment variable is missing.")
+    sys.exit(1)
 
 # Metrics setup
 resource = Resource(attributes={"service.name": "replyer"})

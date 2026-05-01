@@ -6,13 +6,13 @@ for (int i = 0; i < 3; i++)
 {
     builder.AddDockerfile($"replyer-{i}", "../../src/Replyer")
         .WithReference(nats)
-        .WithEnvironment("NATS_URL", nats.GetEndpoint("tcp"))
+        .WithEnvironment("NATS_URI", nats)
         .WithOtlpExporter();
 }
 
 var requester = builder.AddProject<Projects.Requester>("requester")
     .WithReference(nats)
-    .WithEnvironment("NATS_URL", nats.GetEndpoint("tcp"));
+    .WithEnvironment("NATS_URI", nats);
 
 var monitor = builder.AddViteApp("monitor", "../../src/monitor")
     .WithReference(requester);

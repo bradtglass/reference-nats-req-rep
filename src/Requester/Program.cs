@@ -15,7 +15,7 @@ builder.Services.AddSignalR();
 builder.Services.AddSingleton(new SemaphoreSlim(5000, 5000));
 
 // NATS configuration
-var natsUrl = builder.Configuration["NATS_URL"] ?? "nats://localhost:4222";
+var natsUrl = builder.Configuration["NATS_URI"] ?? throw new InvalidOperationException("NATS_URI environment variable is missing.");
 builder.Services.AddSingleton<INatsConnection>(sp => 
 {
     // V7: Request timeout

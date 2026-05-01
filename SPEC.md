@@ -62,3 +62,4 @@ B3|2026-05-01|Aspire passes NATS_URL as `tcp://` which breaks `nats-py`|String r
 B4|2026-05-01|Aspire OTEL passes `http://` endpoint which breaks python gRPC cert verification|Set `insecure=True` when endpoint scheme is `http://`
 B5|2026-05-01|Aspire AppHost blocks http profile without explicit transport flag|V13
 B6|2026-05-01|Monitor dashboard lacks clarity on total expected events and retries done, making it hard to validate test expectations|V14
+B7|2026-05-01|Crash test used `tests.run` → succeed. Python didn't simulate crash|Use `tests.crash` & Python sleep handler

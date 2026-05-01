@@ -143,6 +143,13 @@ async def main():
     sub = await nc.subscribe("tests.run", queue="replyer_queue", cb=message_handler)
     logger.info("Subscribed to tests.run with queue group replyer_queue")
 
+    async def crash_handler(msg: Msg):
+        # Simulate crash (do not reply, just hold until NATS cleans up)
+        pass
+
+    sub_crash = await nc.subscribe("tests.crash", queue="replyer_queue", cb=crash_handler)
+    logger.info("Subscribed to tests.crash with queue group replyer_queue")
+
     # Keep running until cancelled
     stop_event = asyncio.Event()
 

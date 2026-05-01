@@ -84,7 +84,12 @@ app.MapPost("/api/tests/run", async (TestRequest req, IHubContext<TestHub> hubCo
                     // Execute request with Polly retry policy
                     var reply = await policy.ExecuteAsync(async (ctx) =>
                     {
-                        var subject = req.Type == "NoReplyers" ? "tests.no_replyers" : "tests.run";
+                        var subject = req.Type switch
+                        {
+                            "NoReplyers" => "tests.no_replyers",
+                            "Crash" => "tests.crash",
+                            _ => "tests.run"
+                        };
                         return await nats.RequestAsync<byte[], byte[]>(subject, []);
                     }, context);
 
@@ -107,8 +112,9 @@ app.MapPost("/api/tests/run", async (TestRequest req, IHubContext<TestHub> hubCo
                     // V7: Timeout
                     Interlocked.Increment(ref timeoutCount);
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    Console.WriteLine($"Exception in task: {ex.GetType().Name} - {ex.Message}");
                     Interlocked.Increment(ref timeoutCount);
                 }
                 finally

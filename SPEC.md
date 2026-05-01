@@ -64,3 +64,4 @@ B5|2026-05-01|Aspire AppHost blocks http profile without explicit transport flag
 B6|2026-05-01|Monitor dashboard lacks clarity on total expected events and retries done, making it hard to validate test expectations|V14
 B7|2026-05-01|Crash test used `tests.run` → succeed. Python didn't simulate crash|Use `tests.crash` & Python sleep handler
 B8|2026-05-02|`python_slots` OTel callback shadowed global `active_tasks` variable|Use `state` dictionary for cross-scope mutation
+B9|2026-05-02|Monitor UI clunky, overlaps, bad colors|Redesign with modern aesthetics (glassmorphism, gradients, animations)

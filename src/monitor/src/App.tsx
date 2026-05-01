@@ -65,63 +65,93 @@ function App() {
   };
 
   return (
-    <div className="App" style={{ padding: "20px", fontFamily: "sans-serif" }}>
-      <h1>NATS Req/Reply Reference Architecture Monitor</h1>
-      <p style={{ color: "#666", marginBottom: "20px" }}>
-        Monitor system under load. Watch how many requests fail fast (no replyers), 
-        timeout (replyer crashed), or get retried when the system is busy (503).
-      </p>
+    <div className="app-container">
+      <header className="header">
+        <h1>NATS Req/Reply Reference Architecture Monitor</h1>
+        <p>
+          Monitor system under load. Watch how many requests fail fast (no replyers), 
+          timeout (replyer crashed), or get retried when the system is busy (503).
+        </p>
+      </header>
       
-      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
-        <button onClick={() => runTest('Normal')}>Run Normal Load (50 reqs)</button>
-        <button onClick={() => runTest('High')}>Run High Load (2000 reqs)</button>
-        <button onClick={() => runTest('Extreme')}>Run Extreme Load (10000 reqs)</button>
-        <button onClick={() => runTest('NoReplyers')}>Run No Replyers (Fail Fast)</button>
-        <button onClick={() => runTest('Crash')}>Run Replyer Crash (Timeout)</button>
+      <div className="controls">
+        <button className="btn" onClick={() => runTest('Normal')}>Normal Load (50 reqs)</button>
+        <button className="btn btn-primary" onClick={() => runTest('High')}>High Load (2000 reqs)</button>
+        <button className="btn" onClick={() => runTest('Extreme')}>Extreme Load (10000 reqs)</button>
+        <button className="btn" onClick={() => runTest('NoReplyers')}>No Replyers (Fail Fast)</button>
+        <button className="btn" onClick={() => runTest('Crash')}>Replyer Crash (Timeout)</button>
       </div>
 
-      <div style={{ display: "flex", gap: "40px" }}>
-        <div style={{ flex: 1 }}>
-          <h2>Running Tests ({runningTests.length})</h2>
-          <ul>
-            {runningTests.map(t => (
-              <li key={t.runId}>{t.type} - {t.runId}</li>
-            ))}
-          </ul>
+      <div className="dashboard">
+        <div className="glass-panel">
+          <h2>
+            Running Tests
+            {runningTests.length > 0 && <span className="badge">{runningTests.length}</span>}
+          </h2>
+          {runningTests.length === 0 ? (
+            <div className="empty-state">No tests running</div>
+          ) : (
+            <ul className="running-list">
+              {runningTests.map((t, i) => (
+                <li key={`${t.runId}-${i}`} className="running-item" style={{ animationDelay: `${i * 0.1}s` }}>
+                  <div className="running-item-header">
+                    <span className="running-type">
+                      <div className="pulse"></div>
+                      {t.type} Load
+                    </span>
+                  </div>
+                  <span className="run-id">{t.runId}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         
-        <div style={{ flex: 2 }}>
+        <div className="glass-panel" style={{ overflow: 'hidden' }}>
           <h2>Completed Test Results</h2>
-          <table style={{ width: "100%", textAlign: "left", borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ borderBottom: "1px solid #ccc" }}>
-                <th>Type</th>
-                <th>Expected</th>
-                <th>Success</th>
-                <th>Fail Fast</th>
-                <th>Timeout</th>
-                <th>Retry Exhausted</th>
-                <th>Retries Done</th>
-                <th>Valid?</th>
-                <th>Run ID</th>
-              </tr>
-            </thead>
-            <tbody>
-              {results.map(r => (
-                <tr key={r.runId} style={{ borderBottom: "1px solid #eee", backgroundColor: r.isValid ? "transparent" : "#ffebee" }}>
-                  <td>{r.type}</td>
-                  <td>{r.totalEvents}</td>
-                  <td style={{ color: "green" }}>{r.success}</td>
-                  <td style={{ color: "red" }}>{r.failFast}</td>
-                  <td style={{ color: "orange" }}>{r.timeout}</td>
-                  <td style={{ color: "purple" }}>{r.retryExhausted}</td>
-                  <td style={{ color: "blue" }}>{r.retriesDone}</td>
-                  <td>{r.isValid ? "✅" : "❌"}</td>
-                  <td style={{ fontSize: "0.8em", color: "#666" }}>{r.runId}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {results.length === 0 ? (
+            <div className="empty-state">No completed tests yet. Run a test above to see results.</div>
+          ) : (
+            <div className="results-table-container">
+              <table className="results-table">
+                <thead>
+                  <tr>
+                    <th>Type</th>
+                    <th>Expected</th>
+                    <th>Success</th>
+                    <th>Fail Fast</th>
+                    <th>Timeout</th>
+                    <th>Retry Exhausted</th>
+                    <th>Retries Done</th>
+                    <th>Valid</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.map((r, i) => (
+                    <tr key={`${r.runId}-${i}`} className={r.isValid ? "" : "invalid"} style={{ animationDelay: `${i * 0.05}s` }}>
+                      <td>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.2rem' }}>
+                          <span>{r.type}</span>
+                          <span className="run-id" style={{ fontSize: '0.65rem' }}>{r.runId.substring(0, 8)}...</span>
+                        </div>
+                      </td>
+                      <td><span className="stat-pill stat-neutral">{r.totalEvents}</span></td>
+                      <td><span className="stat-pill stat-success">{r.success}</span></td>
+                      <td><span className="stat-pill stat-fail">{r.failFast}</span></td>
+                      <td><span className="stat-pill stat-timeout">{r.timeout}</span></td>
+                      <td><span className="stat-pill stat-fail">{r.retryExhausted}</span></td>
+                      <td><span className="stat-pill stat-retry">{r.retriesDone}</span></td>
+                      <td>
+                        <span className="status-icon" title={r.isValid ? "Valid Results" : "Invalid Results"}>
+                          {r.isValid ? "✅" : "❌"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       </div>
     </div>

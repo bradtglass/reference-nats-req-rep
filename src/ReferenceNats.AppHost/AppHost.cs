@@ -2,11 +2,13 @@ var builder = DistributedApplication.CreateBuilder(args);
 
 var nats = builder.AddNats("nats");
 
-var replyer = builder.AddDockerfile("replyer", "../../src/Replyer")
-    .WithReference(nats)
-    .WithEnvironment("NATS_URL", nats.GetEndpoint("tcp"))
-    .WithOtlpExporter()
-    .WithReplicas(3);
+for (int i = 0; i < 3; i++)
+{
+    builder.AddDockerfile($"replyer-{i}", "../../src/Replyer")
+        .WithReference(nats)
+        .WithEnvironment("NATS_URL", nats.GetEndpoint("tcp"))
+        .WithOtlpExporter();
+}
 
 var requester = builder.AddProject<Projects.Requester>("requester")
     .WithReference(nats)

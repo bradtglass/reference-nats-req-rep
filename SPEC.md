@@ -34,22 +34,22 @@ V12: Test case "Replyer crash" → verify request timeout.
 
 ## §T
 id|status|task|cites
-T1|.|setup aspire orchestration|.|
-T2|.|create python replyer base|V5,V8
-T3|.|implement python concurrency limit (1000) & busy signal|V2,V3
-T4|.|implement python NATS queue group scale out|C1
-T5|.|implement python metrics|I.metric
-T6|.|create asp.net requester base|.|
-T7|.|implement asp.net concurrency limit (100)|V1
-T8|.|implement asp.net Polly backoff/retry|V4
-T9|.|implement asp.net fail fast on no replyers|V6
-T10|.|implement asp.net request timeout|V7
-T11|.|create react ui monitor|.|
-T12|.|implement asp.net api for test runs|I.api
-T13|.|implement test case: normal load|V9
-T14|.|implement test case: high load (trigger retry)|V10
-T15|.|implement test case: no replyers (fail fast)|V11
-T16|.|implement test case: replyer crash (timeout)|V12
+T1|x|setup aspire orchestration|.|
+T2|x|create python replyer base|V5,V8
+T3|x|implement python concurrency limit (1000) & busy signal|V2,V3
+T4|x|implement python NATS queue group scale out|C1
+T5|x|implement python metrics|I.metric
+T6|x|create asp.net requester base|.|
+T7|x|implement asp.net concurrency limit (5000)|V1
+T8|x|implement asp.net Polly backoff/retry|V4
+T9|x|implement asp.net fail fast on no replyers|V6
+T10|x|implement asp.net request timeout|V7
+T11|x|create react ui monitor|.|
+T12|x|implement asp.net api for test runs|I.api
+T13|x|implement test case: normal load|V9
+T14|x|implement test case: high load (trigger retry)|V10
+T15|x|implement test case: no replyers (fail fast)|V11
+T16|x|implement test case: replyer crash (timeout)|V12
 
 ## §B
 id|date|cause|fix

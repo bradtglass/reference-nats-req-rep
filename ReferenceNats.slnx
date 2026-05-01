@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReferenceNats.AppHost/ReferenceNats.AppHost.csproj" />
+    <Project Path="src/ReferenceNats.ServiceDefaults/ReferenceNats.ServiceDefaults.csproj" />
+    <Project Path="src/Requester/Requester.csproj" />
+  </Folder>
+</Solution>

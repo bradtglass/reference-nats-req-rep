@@ -14,7 +14,7 @@ var requester = builder.AddProject<Projects.Requester>("requester")
     .WithReference(nats)
     .WithEnvironment("NATS_URL", nats.GetEndpoint("tcp"));
 
-var monitor = builder.AddNpmApp("monitor", "../../src/monitor")
+var monitor = builder.AddViteApp("monitor", "../../src/monitor")
     .WithReference(requester)
     .WithHttpEndpoint(env: "PORT")
     .WithExternalHttpEndpoints()

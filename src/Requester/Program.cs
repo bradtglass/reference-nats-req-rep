@@ -27,7 +27,13 @@ builder.Services.AddSingleton<INatsConnection>(sp =>
 var delay = Backoff.DecorrelatedJitterBackoffV2(medianFirstRetryDelay: TimeSpan.FromMilliseconds(500), retryCount: 8);
 var retryPolicy = Policy<NatsMsg<byte[]>>
     .HandleResult(msg => msg.Headers != null && msg.Headers.TryGetValue("status", out var status) && status == "503")
-    .WaitAndRetryAsync(delay);
+    .WaitAndRetryAsync(delay, onRetry: (outcome, timespan, retryAttempt, context) =>
+    {
+        if (context.TryGetValue("OnRetry", out var onRetryObj) && onRetryObj is Action onRetry)
+        {
+            onRetry();
+        }
+    });
 
 builder.Services.AddSingleton<IAsyncPolicy<NatsMsg<byte[]>>>(retryPolicy);
 
@@ -51,6 +57,7 @@ app.MapPost("/api/tests/run", async (TestRequest req, IHubContext<TestHub> hubCo
         {
             "Normal" => 50,
             "High" => 2000,
+            "Extreme" => 10000,
             "Crash" => 1,
             "NoReplyers" => 1,
             _ => 1
@@ -60,6 +67,7 @@ app.MapPost("/api/tests/run", async (TestRequest req, IHubContext<TestHub> hubCo
         int failFastCount = 0;
         int timeoutCount = 0;
         int retryExhaustedCount = 0;
+        int retriesDoneCount = 0;
 
         for (int i = 0; i < requestCount; i++)
         {
@@ -70,12 +78,15 @@ app.MapPost("/api/tests/run", async (TestRequest req, IHubContext<TestHub> hubCo
                 await semaphore.WaitAsync();
                 try
                 {
+                    var context = new Context();
+                    context["OnRetry"] = new Action(() => Interlocked.Increment(ref retriesDoneCount));
+
                     // Execute request with Polly retry policy
-                    var reply = await policy.ExecuteAsync(async () =>
+                    var reply = await policy.ExecuteAsync(async (ctx) =>
                     {
                         var subject = req.Type == "NoReplyers" ? "tests.no_replyers" : "tests.run";
                         return await nats.RequestAsync<byte[], byte[]>(subject, []);
-                    });
+                    }, context);
 
                     if (reply.Headers != null && reply.Headers.TryGetValue("status", out var status) && status == "503")
                     {
@@ -109,14 +120,19 @@ app.MapPost("/api/tests/run", async (TestRequest req, IHubContext<TestHub> hubCo
 
         await Task.WhenAll(tasks);
 
+        bool isValid = (successCount + failFastCount + timeoutCount + retryExhaustedCount) == requestCount;
+
         await hubContext.Clients.All.SendAsync("TestCompleted", new
         {
             RunId = runId,
             Type = req.Type,
+            TotalEvents = requestCount,
             Success = successCount,
             FailFast = failFastCount,
             Timeout = timeoutCount,
-            RetryExhausted = retryExhaustedCount
+            RetryExhausted = retryExhaustedCount,
+            RetriesDone = retriesDoneCount,
+            IsValid = isValid
         });
     });
 

@@ -9,6 +9,9 @@ interface TestResult {
   failFast: number;
   timeout: number;
   retryExhausted: number;
+  retriesDone: number;
+  totalEvents: number;
+  isValid: boolean;
 }
 
 function App() {
@@ -64,10 +67,15 @@ function App() {
   return (
     <div className="App" style={{ padding: "20px", fontFamily: "sans-serif" }}>
       <h1>NATS Req/Reply Reference Architecture Monitor</h1>
+      <p style={{ color: "#666", marginBottom: "20px" }}>
+        Monitor system under load. Watch how many requests fail fast (no replyers), 
+        timeout (replyer crashed), or get retried when the system is busy (503).
+      </p>
       
       <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
         <button onClick={() => runTest('Normal')}>Run Normal Load (50 reqs)</button>
         <button onClick={() => runTest('High')}>Run High Load (2000 reqs)</button>
+        <button onClick={() => runTest('Extreme')}>Run Extreme Load (10000 reqs)</button>
         <button onClick={() => runTest('NoReplyers')}>Run No Replyers (Fail Fast)</button>
         <button onClick={() => runTest('Crash')}>Run Replyer Crash (Timeout)</button>
       </div>
@@ -88,21 +96,27 @@ function App() {
             <thead>
               <tr style={{ borderBottom: "1px solid #ccc" }}>
                 <th>Type</th>
+                <th>Expected</th>
                 <th>Success</th>
                 <th>Fail Fast</th>
                 <th>Timeout</th>
-                <th>Retry Exhausted (503)</th>
+                <th>Retry Exhausted</th>
+                <th>Retries Done</th>
+                <th>Valid?</th>
                 <th>Run ID</th>
               </tr>
             </thead>
             <tbody>
               {results.map(r => (
-                <tr key={r.runId} style={{ borderBottom: "1px solid #eee" }}>
+                <tr key={r.runId} style={{ borderBottom: "1px solid #eee", backgroundColor: r.isValid ? "transparent" : "#ffebee" }}>
                   <td>{r.type}</td>
+                  <td>{r.totalEvents}</td>
                   <td style={{ color: "green" }}>{r.success}</td>
                   <td style={{ color: "red" }}>{r.failFast}</td>
                   <td style={{ color: "orange" }}>{r.timeout}</td>
                   <td style={{ color: "purple" }}>{r.retryExhausted}</td>
+                  <td style={{ color: "blue" }}>{r.retriesDone}</td>
+                  <td>{r.isValid ? "✅" : "❌"}</td>
                   <td style={{ fontSize: "0.8em", color: "#666" }}>{r.runId}</td>
                 </tr>
               ))}

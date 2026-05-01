@@ -31,6 +31,8 @@ V9: Test case "Normal load" → verify success.
 V10: Test case "High load" → trigger busy, verify Polly retry.
 V11: Test case "No replyers" → verify fail fast.
 V12: Test case "Replyer crash" → verify request timeout.
+V13: ∀ http launch profile → ASPIRE_ALLOW_UNSECURED_TRANSPORT = true
+V14: Monitor test results must validate: Success + FailFast + Timeout + RetryExhausted == TotalEvents.
 
 ## §T
 id|status|task|cites
@@ -50,6 +52,7 @@ T13|x|implement test case: normal load|V9
 T14|x|implement test case: high load (trigger retry)|V10
 T15|x|implement test case: no replyers (fail fast)|V11
 T16|x|implement test case: replyer crash (timeout)|V12
+T17|x|implement test case: extreme load (trigger heavy retries)|V10,V14
 
 ## §B
 id|date|cause|fix
@@ -57,3 +60,5 @@ B1|2026-05-01|Aspire 13 requires `Aspire.Hosting.JavaScript` and `AddViteApp` in
 B2|2026-05-01|C# DI infers concrete `AsyncRetryPolicy` when calling `AddSingleton(policy)`|Explicitly typed `AddSingleton<IAsyncPolicy<NatsMsg<byte[]>>>(policy)`
 B3|2026-05-01|Aspire passes NATS_URL as `tcp://` which breaks `nats-py`|String replace `tcp://` with `nats://` in Python
 B4|2026-05-01|Aspire OTEL passes `http://` endpoint which breaks python gRPC cert verification|Set `insecure=True` when endpoint scheme is `http://`
+B5|2026-05-01|Aspire AppHost blocks http profile without explicit transport flag|V13
+B6|2026-05-01|Monitor dashboard lacks clarity on total expected events and retries done, making it hard to validate test expectations|V14

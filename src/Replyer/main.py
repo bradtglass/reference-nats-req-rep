@@ -52,15 +52,14 @@ rejected_counter = meter.create_counter(
 )
 
 # Shared state for metrics
-active_tasks = 0
+state = {"active_tasks": 0}
 
 def get_pressure(options):
-    global active_tasks
-    yield metrics.Observation(active_tasks)
+    yield metrics.Observation(state["active_tasks"])
 
 def get_slots(options):
-    global active_tasks
-    yield metrics.Observation(max(0, MAX_CONCURRENT_REQUESTS - active_tasks))
+    val = max(0, MAX_CONCURRENT_REQUESTS - state["active_tasks"])
+    yield metrics.Observation(val)
 
 meter.create_observable_gauge(
     "python_pressure",
@@ -75,8 +74,6 @@ meter.create_observable_gauge(
 )
 
 async def main():
-    global active_tasks
-
     nc = NATS()
 
     async def disconnected_cb():
@@ -103,7 +100,6 @@ async def main():
     semaphore = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
 
     async def process_message(msg: Msg):
-        global active_tasks
         start_time = time.time()
         
         # Simulate work
@@ -118,11 +114,9 @@ async def main():
         
         await msg.respond(json.dumps(payload).encode('utf-8'))
         handled_counter.add(1)
-        active_tasks -= 1
+        state["active_tasks"] -= 1
 
     async def message_handler(msg: Msg):
-        global active_tasks
-        
         # Try to acquire semaphore immediately. If it fails, we are at capacity.
         if semaphore.locked():
             # Capacity exceeded
@@ -132,7 +126,7 @@ async def main():
             return
 
         await semaphore.acquire()
-        active_tasks += 1
+        state["active_tasks"] += 1
         
         # Process asynchronously so handler can return immediately and accept more messages
         # We must manually release the semaphore when the processing task finishes.

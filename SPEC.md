@@ -1,0 +1,55 @@
+# SPEC
+
+## §G
+Create NATS req/reply reference arch. Requester = ASP.NET Core. Replyer = Python. Monitor = React UI. Orchestrate = Aspire.
+
+## §C
+- Python replyer scale out via queue groups.
+- Aspire orchestrate `aspire run`.
+- Telemetry → Aspire OTEL dashboard.
+
+## §I
+api: POST /api/tests/run → 200 {runId}
+api: GET /api/tests/runs/{runId} → 200 {status, results}
+api: SignalR /hubs/tests → real-time test updates
+nats: req req.subject → rep {data, duration}
+metric: python_pressure → gauge (active tasks)
+metric: python_slots → gauge (available capacity)
+metric: python_handled_total → counter
+metric: python_busy_rejected_total → counter
+
+## §V
+V1: ASP.NET active in-flight calls to Python ≤ 5000.
+V2: Python active processing ≤ 1000.
+V3: Python active > 1000 → immediate NATS 503 header.
+V4: 503 header → ASP.NET Polly WaitAndRetry + jitter (contrib) ≤ 8 retries.
+V5: Python response time ∈ [1s, 3s] (random).
+V6: NATS no replyers → ASP.NET fail fast.
+V7: Python reply timeout → ASP.NET request timeout.
+V8: Python success → response has payload (random data, duration).
+V9: Test case "Normal load" → verify success.
+V10: Test case "High load" → trigger busy, verify Polly retry.
+V11: Test case "No replyers" → verify fail fast.
+V12: Test case "Replyer crash" → verify request timeout.
+
+## §T
+id|status|task|cites
+T1|.|setup aspire orchestration|.|
+T2|.|create python replyer base|V5,V8
+T3|.|implement python concurrency limit (1000) & busy signal|V2,V3
+T4|.|implement python NATS queue group scale out|C1
+T5|.|implement python metrics|I.metric
+T6|.|create asp.net requester base|.|
+T7|.|implement asp.net concurrency limit (100)|V1
+T8|.|implement asp.net Polly backoff/retry|V4
+T9|.|implement asp.net fail fast on no replyers|V6
+T10|.|implement asp.net request timeout|V7
+T11|.|create react ui monitor|.|
+T12|.|implement asp.net api for test runs|I.api
+T13|.|implement test case: normal load|V9
+T14|.|implement test case: high load (trigger retry)|V10
+T15|.|implement test case: no replyers (fail fast)|V11
+T16|.|implement test case: replyer crash (timeout)|V12
+
+## §B
+id|date|cause|fix

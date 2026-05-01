@@ -15,9 +15,6 @@ var requester = builder.AddProject<Projects.Requester>("requester")
     .WithEnvironment("NATS_URL", nats.GetEndpoint("tcp"));
 
 var monitor = builder.AddViteApp("monitor", "../../src/monitor")
-    .WithReference(requester)
-    .WithHttpEndpoint(env: "PORT")
-    .WithExternalHttpEndpoints()
-    .PublishAsDockerFile();
+    .WithReference(requester);
 
 builder.Build().Run();

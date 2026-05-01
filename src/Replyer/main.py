@@ -31,6 +31,7 @@ if not NATS_URL:
 resource = Resource(attributes={"service.name": "replyer"})
 # Attempt to read OTLP endpoint from env (Aspire automatically provides this)
 otlp_endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
+
 exporter = OTLPMetricExporter(
     endpoint=otlp_endpoint, 
     insecure=otlp_endpoint and otlp_endpoint.startswith("http://")

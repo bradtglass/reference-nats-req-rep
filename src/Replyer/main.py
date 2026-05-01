@@ -22,13 +22,20 @@ logger = logging.getLogger(__name__)
 
 # Constants
 MAX_CONCURRENT_REQUESTS = 1000
-NATS_URL = os.getenv("NATS_URL", "nats://localhost:4222")
+raw_url = os.getenv("NATS_URL", "nats://localhost:4222")
+if raw_url.startswith("tcp://"):
+    NATS_URL = raw_url.replace("tcp://", "nats://", 1)
+else:
+    NATS_URL = raw_url
 
 # Metrics setup
 resource = Resource(attributes={"service.name": "replyer"})
 # Attempt to read OTLP endpoint from env (Aspire automatically provides this)
 otlp_endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
-exporter = OTLPMetricExporter(endpoint=otlp_endpoint) if otlp_endpoint else None
+exporter = OTLPMetricExporter(
+    endpoint=otlp_endpoint, 
+    insecure=otlp_endpoint and otlp_endpoint.startswith("http://")
+) if otlp_endpoint else None
 reader = PeriodicExportingMetricReader(exporter) if exporter else None
 provider = MeterProvider(resource=resource, metric_readers=[reader] if reader else [])
 metrics.set_meter_provider(provider)

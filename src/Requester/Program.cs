@@ -29,7 +29,7 @@ var retryPolicy = Policy<NatsMsg<byte[]>>
     .HandleResult(msg => msg.Headers != null && msg.Headers.TryGetValue("status", out var status) && status == "503")
     .WaitAndRetryAsync(delay);
 
-builder.Services.AddSingleton(retryPolicy);
+builder.Services.AddSingleton<IAsyncPolicy<NatsMsg<byte[]>>>(retryPolicy);
 
 var app = builder.Build();
 

@@ -53,3 +53,7 @@ T16|x|implement test case: replyer crash (timeout)|V12
 
 ## §B
 id|date|cause|fix
+B1|2026-05-01|Aspire 13 requires `Aspire.Hosting.JavaScript` and `AddViteApp` instead of `NodeJs`/`AddNpmApp`|Migrated to `Aspire.Hosting.JavaScript`
+B2|2026-05-01|C# DI infers concrete `AsyncRetryPolicy` when calling `AddSingleton(policy)`|Explicitly typed `AddSingleton<IAsyncPolicy<NatsMsg<byte[]>>>(policy)`
+B3|2026-05-01|Aspire passes NATS_URL as `tcp://` which breaks `nats-py`|String replace `tcp://` with `nats://` in Python
+B4|2026-05-01|Aspire OTEL passes `http://` endpoint which breaks python gRPC cert verification|Set `insecure=True` when endpoint scheme is `http://`
